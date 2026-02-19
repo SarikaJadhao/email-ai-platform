@@ -1,0 +1,185 @@
+{% extends "emails/base.html" %}
+
+{% block content %}
+
+<h2 class="mb-4">Your Emails</h2>
+
+<div class="row mb-4">
+
+    <div class="col-md-3">
+        <div class="card shadow-sm p-3 text-center">
+            <h6 class="text-light">Total</h6>
+            <h4 class="text-white">{{ total }}</h4>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card shadow-sm p-3 text-center" style="background-color:#1f6f4a;">
+            <h6 class="text-light">Sent</h6>
+            <h4 class="text-white">{{ sent }}</h4>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card shadow-sm p-3 text-center" style="background-color:#8a6d1f;">
+            <h6 class="text-light">Scheduled</h6>
+            <h4 class="text-white">{{ scheduled }}</h4>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card shadow-sm p-3 text-center" style="background-color:#2c2c2c;">
+            <h6 class="text-light">Drafts</h6>
+            <h4 class="text-white">{{ drafts }}</h4>
+        </div>
+    </div>
+
+</div>
+
+
+<form method="GET" class="row mb-3">
+
+    <div class="col-md-6">
+        <input type="text" name="search" class="form-control"
+               placeholder="Search by subject..."
+               value="{{ request.GET.search }}">
+    </div>
+
+    <div class="col-md-4">
+        <select name="status" class="form-select">
+            <option value="">All Status</option>
+            <option value="sent">Sent</option>
+            <option value="scheduled">Scheduled</option>
+            <option value="draft">Draft</option>
+        </select>
+    </div>
+
+    <div class="col-md-2">
+        <button type="submit" class="btn btn-dark w-100">Filter</button>
+    </div>
+
+</form>
+
+
+
+<h3 class="mb-4">Your Emails</h3>
+
+{% if emails %}
+
+    {% for email in emails %}
+        <div class="card shadow-sm p-4 mb-3">
+
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h5 class="mb-0 text-light">
+                    <a href="/email/{{ email.id }}/" class="text-light">
+                        <h5>
+                            {% if email.subject %}
+                                {{ email.subject }}
+                            {% else %}
+                                Scheduled Email
+                            {% endif %}
+                        </h5>
+                    </a>
+                </h5>
+
+                <div>
+                    {% if email.priority == "high" %}
+                        <span class="badge bg-danger">High</span>
+                    {% elif email.priority == "medium" %}
+                        <span class="badge bg-warning text-dark">Medium</span>
+                    {% else %}
+                        <span class="badge bg-success">Low</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <p class="text-light small p-2 mb-3">
+                {% if email.summary %}
+                    {{ email.summary }}
+                {% else %}
+                    Content will be generated at scheduled time.
+                {% endif %}
+            </p>
+
+            <div class="d-flex justify-content-between align-items-center">
+
+                <div>
+                    {% if email.intent == "complaint" %}
+                        <span class="badge bg-danger">Complaint</span>
+                    {% elif email.intent == "meeting" %}
+                        <span class="badge bg-primary">Meeting</span>
+                    {% elif email.intent == "followup" %}
+                        <span class="badge bg-secondary">Follow-up</span>
+                    {% elif email.intent == "request" %}
+                        <span class="badge bg-info text-dark">Request</span>
+                    {% elif email.intent == "job" %}
+                        <span class="badge bg-dark">Job</span>
+                    {% endif %}
+
+                    {% if email.status == "sent" %}
+                        <span class="badge bg-success">Sent</span>
+                    {% elif email.status == "scheduled" %}
+                        <span class="badge bg-warning text-dark">Scheduled</span>
+                    {% else %}
+                        <span class="badge bg-secondary">Draft</span>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <a href="/email/{{ email.id }}/" class="btn btn-sm btn-outline-light">
+                        View
+                    </a>
+
+                    <a href="/delete/{{ email.id }}/"
+                       class="btn btn-sm btn-outline-danger"
+                       onclick="return confirm('Delete this email?');">
+                       Delete
+                    </a>
+                </div>
+
+            </div>
+
+        </div>
+    {% endfor %}
+
+{% else %}
+    <div class="text-center text-muted py-5">
+        <h5>📭 No emails yet</h5>
+        <p>Create your first AI email to get started.</p>
+        <a href="/compose/" class="btn btn-outline-light">Compose Now</a>
+    </div>
+{% endif %}
+
+
+<nav aria-label="Page navigation">
+  <ul class="pagination justify-content-center">
+
+    {% if emails.has_previous %}
+      <li class="page-item">
+        <a class="page-link" href="?page={{ emails.previous_page_number }}">Previous</a>
+      </li>
+    {% endif %}
+
+    <li class="page-item active">
+      <span class="page-link">
+        Page {{ emails.number }} of {{ emails.paginator.num_pages }}
+      </span>
+    </li>
+
+    {% if emails.has_next %}
+      <li class="page-item">
+        <a class="page-link" href="?page={{ emails.next_page_number }}">Next</a>
+      </li>
+    {% endif %}
+
+  </ul>
+</nav>
+
+<script>
+setTimeout(function(){
+    location.reload();
+}, 15000);  // refresh every 15 seconds
+</script>
+
+
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "emails/base.html" %}
+
+{% block content %}
+
+<h2>{{ email.subject }}</h2>
+
+<p><strong>Summary:</strong> {{ email.summary }}</p>
+<hr>
+
+<p>{{ email.rewritten_text }}</p>
+
+<hr>
+
+<p>
+    <span class="badge bg-info">{{ email.intent }}</span>
+    <span class="badge bg-warning text-dark">{{ email.priority }}</span>
+    <span class="badge bg-success">{{ email.status }}</span>
+</p>
+
+<div class="alert alert-secondary">
+    {{ suggested_action }}
+</div>
+
+<a href="/" class="btn btn-outline-secondary">Back</a>
+
+{% endblock %}

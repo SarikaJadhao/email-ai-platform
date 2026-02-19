@@ -1,0 +1,45 @@
+{% extends "emails/base.html" %}
+
+{% block content %}
+
+<div class="text-center mt-5">
+
+    <h3 class="mb-4">AI is generating your email...</h3>
+
+    <div class="spinner-border text-light mb-4" style="width: 4rem; height: 4rem;"></div>
+
+    <p id="statusText" class="text-muted">
+        Analyzing tone...
+    </p>
+
+</div>
+
+<script>
+
+const messages = [
+    "Analyzing tone...",
+    "Rewriting content...",
+    "Classifying intent...",
+    "Finalizing output..."
+];
+
+let i = 0;
+setInterval(() => {
+    document.getElementById("statusText").innerText =
+        messages[i % messages.length];
+    i++;
+}, 2000);
+
+setInterval(function(){
+    fetch("/status/{{ email.id }}/")
+    .then(res => res.json())
+    .then(data => {
+        if(data.status !== "processing"){
+            window.location.href = "/email/{{ email.id }}/";
+        }
+    });
+}, 2000);
+
+</script>
+
+{% endblock %}
